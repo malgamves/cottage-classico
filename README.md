@@ -6,9 +6,9 @@ Cottage Clásico ’26 is an EA Sports FC27 Competition + Hack Night. The hack r
 
 - [The afternoon](#the-afternoon)
 - [How it works](#how-it-works)
+- [The ClickHouse kit](#the-clickhouse-kit)
 - [The six challenges](#the-six-challenges)
 - [Football data](#football-data)
-- [The ClickHouse kit](#the-clickhouse-kit)
 
 ## The afternoon
 
@@ -34,9 +34,7 @@ All times are London time.
 - **Every challenge uses the same four questions.** Does it work? Is it matchday? Is the tech used well? Is it creative? The partner's wish breaks a tie.
 - **Two more prizes, open to everyone.** Best traced agent (Langfuse) and best use of ClickHouse are judged at every table at the same time. Each prize is tickets to Tottenham v Fulham on Wednesday 6 January.
 
-Credit links and codes for Anthropic, Lovable and Mistral are on the partner slides and table cards in the room, and in your Luma email. They aren't in this repo.
-
-## The six challenges
+Every partner's sign-up, credits and docs are below. The one exception is Lovable's credit code, which Lovable asked us to share in the room only: it's on Lovable's slide and with Max at the Lovable table.
 
 ## The ClickHouse kit
 
@@ -60,6 +58,8 @@ FROM url('https://www.football-data.co.uk/mmz4281/2627/E0.csv', 'CSVWithNames')
 LIMIT 10;
 ```
 
+## The six challenges
+
 ### 1. The Matchday Agent, set by AWS
 
 A matchday means juggling travel, tickets, food and meeting points across ten tabs. Build an agent, with a companion front end, that gets a fan from their front door to their seat, and reroutes them when the day doesn't go to plan, like a cancelled train or a closed gate. The judges throw a disruption at it live during your demo, so make the recovery the star.
@@ -68,36 +68,51 @@ A matchday means juggling travel, tickets, food and meeting points across ten ta
 - **Prize:** a $600 Amazon gift card for the winner.
 - **AWS's wish:** show us the agent recovering when the plan breaks mid-journey.
 
+**Get the starter pack:** [aws/matchday-agent-skills-final.zip](aws/matchday-agent-skills-final.zip). It holds six agent skills that work in Claude Code and Kiro, plus the plumbing: a data layer, Langfuse tracing, the AgentCore entrypoint, a companion page and scripts. You build the planner and the agent, and 13 acceptance tests tell you how far you've got.
+
 **Before you start**
 
 - An AWS account. Credit codes are at the AWS table.
-- Region `us-west-2` (Oregon), with Bedrock access there to Claude Sonnet 5.5, the starter's default model. Keep the same region in `aws configure` and in Bedrock.
-- Python 3.11 to 3.13, and AWS CLI v2 signed in with `aws configure` or SSO.
-- The AgentCore starter toolkit: `pip install bedrock-agentcore-starter-toolkit`. Check it with `agentcore --help`.
+- Region `us-west-2` (Oregon), with Bedrock access to Claude Sonnet 5.5 (`global.anthropic.claude-sonnet-5-5`), the starter's default model. Set `MATCHDAY_MODEL_ID` to use another.
+- Python 3.11 to 3.13 (tested on 3.13), ideally in a venv, and AWS CLI v2 signed in with `aws configure` or SSO.
+- To deploy: Node 20.12+, `uv`, and the AgentCore CLI: `npm install -g @aws/agentcore@latest`. Check that `agentcore --version` is 1.6 or later.
+- Skip `bedrock-agentcore-starter-toolkit`. It installs a second `agentcore` command that clashes with the CLI, so if you installed it this morning, run `pip uninstall bedrock-agentcore-starter-toolkit`.
 - A free Langfuse Cloud account and API keys from [langfuse.com](https://langfuse.com), for tracing.
 - Optional: Kiro.
-- If you're signed in as a user without admin rights, you need the `AmazonBedrockAgentCoreFullAccess` managed policy and the starter toolkit policy from the AgentCore docs.
 
 **Quick start**
 
-1. Get the starter skills pack (the link is in your 2:20pm Luma email), unzip it and follow its README to install and scaffold.
-2. Run `python scripts/preflight.py`. It checks your AWS login, region, model and Langfuse keys.
-3. Tell your coding agent: "Use the matchday-hackathon-playbook skill. We're starting level 1."
-4. Rehearse the curveball. The companion page's Custom event form pushes a train, gate or food vendor disruption into your agent's live feed, locally or on AgentCore, and the replan skill's Judges' curveballs section shows how to rehearse each one.
-5. Deploy when it works locally:
+```bash
+unzip matchday-agent-skills-final.zip
+bash matchday-agent-skills/install.sh /path/to/your-repo    # copies the skills for Claude Code and Kiro
+cd /path/to/your-repo
+bash .claude/skills/matchday-hackathon-playbook/scripts/scaffold.sh .
+pip install -r requirements.txt
+python scripts/preflight.py                                  # AWS login, region, model, S3 Tables, Langfuse, CLI
+MATCHDAY_MODEL=dev python -m pytest -q tests --ignore=tests/acceptance   # plumbing: 5 pass
+python -m pytest -q tests/acceptance                                     # 13 fail: turn them green
+```
 
-   ```bash
-   agentcore configure -e my_agent.py   # writes .bedrock_agentcore.yaml; the default region is us-west-2
-   agentcore launch                     # builds and deploys your agent to AgentCore Runtime
-   agentcore invoke '{"prompt": "Get me from Putney Bridge to my seat"}'
-   ```
+Then tell your coding agent: "Use the matchday-hackathon-playbook skill. We're starting level 1."
 
-The pack uses the pip starter toolkit. AWS's newer docs also describe a separate npm AgentCore CLI, so follow the pack's README rather than mixing the two.
+**Deploy early, then once more**
+
+Each deploy takes 6 to 7 minutes, so deploy the starter about 20 minutes in and redeploy once near the end. In between, iterate locally with `python scripts/demo.py`. Set `MATCHDAY_TABLE_BUCKET_ARN` and your Langfuse keys first; the `matchday-agentcore-deploy` skill has the details.
+
+```bash
+agentcore create --name MatchdayAgent --template agent-python-strands --skip-git   # don't name it Matchday
+python scripts/wire_agentcore.py MatchdayAgent    # re-run after every change to matchday/
+cd MatchdayAgent && agentcore deploy --region us-west-2
+```
+
+**Rehearse the curveball.** The companion page's Custom event form pushes a train, gate or food vendor disruption into your agent's live feed, locally or on AgentCore, and the replan skill's Judges' curveballs section shows how to rehearse each one.
+
+**After the event**, clean up with `python scripts/teardown_aws.py --arn $MATCHDAY_TABLE_BUCKET_ARN --agentcore MatchdayAgent`. Never commit `agentcore/.env.local`, Langfuse keys or AWS credentials.
 
 **Docs**
 
 - [Amazon Bedrock AgentCore](https://docs.aws.amazon.com/bedrock-agentcore/)
-- [AgentCore starter toolkit quickstart](https://aws.github.io/bedrock-agentcore-starter-toolkit/user-guide/runtime/quickstart.html)
+- [AgentCore CLI quickstart](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agentcore-get-started-cli.html)
 - [Langfuse with Amazon Bedrock AgentCore](https://langfuse.com/integrations/frameworks/amazon-agentcore)
 
 ### 2. The Moment Machine, set by Modal
@@ -118,6 +133,7 @@ Build a Claude-powered match analyst that follows the game as it happens. It ans
 - **Prize:** $1,000 in Claude API credits for the winning team, and $200 in credits for every builder.
 - **Anthropic's wish:** show your work and go beyond a chatbot, so fans can see the agent reason its way to an answer they can trust.
 - **Setup:** a Claude Console account at [platform.claude.com](https://platform.claude.com).
+- **Credits:** claim your $200 at [platform.claude.com/offers/7a128b03-ff28-450b-ae89-d2db0d445351](https://platform.claude.com/offers/7a128b03-ff28-450b-ae89-d2db0d445351). Claim them by the end of Friday 18 December; they last 90 days once claimed.
 - **Docs:** [Get started with the Claude API](https://platform.claude.com/docs/en/get-started) and the [Claude Agent SDK quickstart](https://code.claude.com/docs/en/agent-sdk/quickstart)
 
 ### 4. The 12th Player, set by Lovable
@@ -145,7 +161,8 @@ International, visually impaired, deaf and neurodivergent fans miss out on annou
 
 - **Build on:** Mistral's models through the Mistral API.
 - **Prize:** Sony XM5 headphones, a Raspberry Pi 5 with the AI HAT, and a NuPhy keyboard or an Anker Prime power bank, plus API credits.
-- **Setup:** a Mistral account at [console.mistral.ai](https://console.mistral.ai). Your API credits link is in your Luma email.
+- **Setup:** a Mistral account at [console.mistral.ai](https://console.mistral.ai).
+- **Credits:** get 200 Mistral API credits at [mistral-fulham-codes.mistraldemo.workers.dev](https://mistral-fulham-codes.mistraldemo.workers.dev/). The code goes to your Mistral email; redeem it at [admin.mistral.ai](https://admin.mistral.ai), then create an API key at console.mistral.ai. One code per email, and codes and credits expire on 20 December.
 - **Docs:** [docs.mistral.ai](https://docs.mistral.ai)
 
 ## Football data
