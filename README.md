@@ -38,6 +38,28 @@ Credit links and codes for Anthropic, Lovable and Mistral are on the partner sli
 
 ## The six challenges
 
+## The ClickHouse kit
+
+ClickHouse and Langfuse are optional on every challenge, and each has its own award.
+
+- **ClickHouse Cloud:** start free at [clickhou.se/london-hack](https://clickhou.se/london-hack) and stream your match data in.
+- **Agent skills:** `npx skills add clickhouse/agent-skills` makes your coding assistant better at ClickHouse.
+- **SQL Playground:** public datasets to prototype against at [sql.clickhouse.com](https://sql.clickhouse.com).
+- **MCP server:** connect your agent to ClickHouse with [github.com/ClickHouse/mcp-clickhouse](https://github.com/ClickHouse/mcp-clickhouse).
+- **Langfuse:** trace and evaluate every step your agent takes at [langfuse.com](https://langfuse.com). The best traced agent wins a prize.
+- **LibreChat:** put a chat front end on your agent with [librechat.ai](https://librechat.ai).
+
+### Query a CSV straight from the web
+
+ClickHouse reads files over HTTP with the `url` table function, so you can look at a dataset before you load it:
+
+```sql
+-- This season's Premier League results from football-data.co.uk
+SELECT Date, HomeTeam, AwayTeam, FTHG AS home_goals, FTAG AS away_goals
+FROM url('https://www.football-data.co.uk/mmz4281/2627/E0.csv', 'CSVWithNames')
+LIMIT 10;
+```
+
 ### 1. The Matchday Agent, set by AWS
 
 A matchday means juggling travel, tickets, food and meeting points across ten tabs. Build an agent, with a companion front end, that gets a fan from their front door to their seat, and reroutes them when the day doesn't go to plan, like a cancelled train or a closed gate. The judges throw a disruption at it live during your demo, so make the recovery the star.
@@ -147,26 +169,6 @@ Terms differ by source, so check the access column before you ship anything. The
 | [TheSportsDB](https://www.thesportsdb.com/documentation) | Clubs, badges, artwork and events, plus TV channels per match | Free key `123`. TV listings need a premium key, about $9 a month. | Lovable, AWS |
 | [TfL Unified API](https://api-portal.tfl.gov.uk/) | Live Tube status, arrivals and journey planning across London | Free open data; a free app key raises the limits | AWS, Mistral |
 
-## The ClickHouse kit
 
-ClickHouse and Langfuse are optional on every challenge, and each has its own award.
-
-- **ClickHouse Cloud:** start free at [clickhou.se/london-hack](https://clickhou.se/london-hack) and stream your match data in.
-- **Agent skills:** `npx skills add clickhouse/agent-skills` makes your coding assistant better at ClickHouse.
-- **SQL Playground:** public datasets to prototype against at [sql.clickhouse.com](https://sql.clickhouse.com).
-- **MCP server:** connect your agent to ClickHouse with [github.com/ClickHouse/mcp-clickhouse](https://github.com/ClickHouse/mcp-clickhouse).
-- **Langfuse:** trace and evaluate every step your agent takes at [langfuse.com](https://langfuse.com). The best traced agent wins a prize.
-- **LibreChat:** put a chat front end on your agent with [librechat.ai](https://librechat.ai).
-
-### Query a CSV straight from the web
-
-ClickHouse reads files over HTTP with the `url` table function, so you can look at a dataset before you load it:
-
-```sql
--- This season's Premier League results from football-data.co.uk
-SELECT Date, HomeTeam, AwayTeam, FTHG AS home_goals, FTAG AS away_goals
-FROM url('https://www.football-data.co.uk/mmz4281/2627/E0.csv', 'CSVWithNames')
-LIMIT 10;
-```
 
 Good luck, and see you downstairs at 7:00pm.
