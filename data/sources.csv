@@ -1,0 +1,13 @@
+source,url,whats_in_it,access,good_for
+StatsBomb open data,https://github.com/statsbomb/open-data,"Events and lineups for hundreds of matches, with 360 freeze frames for some; Euro 2024 in full","Free on GitHub for research and non-commercial use, under a user agreement",Anthropic; Modal
+Transfermarkt datasets,https://github.com/dcaribou/transfermarkt-datasets,"12 tables: players, market values, transfers, appearances, lineups, goals and cards, attendance; 79,000+ games, refreshed weekly","GitHub and Kaggle, built from Transfermarkt",Temporal; Anthropic
+Fantasy Premier League API,https://fantasy.premierleague.com/api/bootstrap-static/,"Every Premier League player's price, form, points, ownership, xG and injury news; fixtures with difficulty ratings","Public JSON, no key; unofficial, so go gently",Temporal; Lovable
+football-data.co.uk,https://www.football-data.co.uk/data.php,"Results, match stats and betting odds for 22 European divisions; results from 1993/94, odds from 2000/01",Free CSV downloads; the site keeps copyright,Any challenge
+Wyscout public dataset,https://figshare.com/collections/Soccer_match_event_dataset/4415000,"Every event of 2017/18 in the top five European leagues, plus World Cup 2018 and Euro 2016","Open on figshare (Pappalardo et al., Scientific Data)",Temporal; Anthropic
+SkillCorner open data,https://github.com/SkillCorner/opendata,"Broadcast tracking of every player for 10 A-League matches (2024/25), plus season physical aggregates","GitHub, MIT licence",Modal
+Metrica Sports sample data,https://github.com/metrica-sports/sample-data,Anonymised sample matches with tracking and events together,GitHub,Modal
+SoccerNet,https://pypi.org/project/SoccerNet/,"Action and camera-shot labels for 500 broadcast matches; SoccerNet-Caption adds 36,894 timestamped commentaries","Labels and captions on Hugging Face with no stated licence: explore only; videos need an NDA, so not today",Anthropic; Mistral
+openfootball,https://github.com/openfootball/football.json,Fixtures and results for the big European leagues and more,"Public domain, no key",AWS
+football-data.org,https://api.football-data.org/documentation/quickstart,"Fixtures, tables, scorers and squads for 12 competitions","Free token, 10 calls a minute, delayed scores, non-commercial",AWS
+TheSportsDB,https://www.thesportsdb.com/documentation,"Clubs, badges, artwork and events; TV channels per match",Free key 123; TV listings need a premium key,Lovable; AWS
+TfL Unified API,https://api-portal.tfl.gov.uk/,"Live Tube status, arrivals and journey planning across London",Free open data; a free app key raises the limits,AWS; Mistral
